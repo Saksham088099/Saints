@@ -1,0 +1,976 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saints</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+ <link rel="icon" href="bosco.png" type="image/x-icon">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init{ duration: 1000, once: true };
+</script>
+
+
+  <style>
+    /* Scoped base */
+    :root {
+      --bg: #FFFFFF;
+      --card-bg: #0A1C2E;
+      --card-border: rgba(255,255,255,0.08);
+      --accent: #3399FF;
+      --text: #e6eef8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PT Serif", serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding: 2.5rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ===== GLASSMORPHISM CARD STYLE ===== */
+.glass-card {
+    background: rgba(255, 255, 255, 0.12);      /* Transparent white */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); /* Soft shadow */
+    backdrop-filter: blur(18px) saturate(160%); /* Glass Effect */
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 25px;
+    transition: 0.3s ease;
+}
+
+/* Hover effect (premium subtle lift) */
+.glass-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+
+    /* Container scope so nothing clashes */
+    .saint-section {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      gap: 2.5rem;
+    }
+
+.section {
+  position: relative;
+  padding: 5rem 2rem;
+}
+
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 50px;
+  background: linear-gradient(to right, #0d3b66, #f95738);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 50%);
+}
+
+.parallax {
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+}
+
+    .saintcard {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1.8rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      transition: transform .22s ease, box-shadow .22s ease;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeIn 0.6s ease both;
+    }
+
+    .saintcard:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+
+    .saintcard-header {
+      text-align: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .saintcard-header h1 {
+      font-family: "Playfair Display", serif;
+      color: #FFD700;
+      font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+      letter-spacing: 0.2px;
+      display: inline-block;
+      padding-bottom: .4rem;
+      /* border-bottom: 3px solid var(--accent); */
+      font-weight: 900;
+    }
+
+    /* Main layout: image + text row */
+    .saint-image-and-text {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;           /* <-- VERTICAL CENTERING when side-by-side */
+      justify-content: flex-start;
+    }
+
+    /* Image column */
+    .saint-img-name {
+      flex: 0 0 220px;               /* fixed-ish column for images on wide screens */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: .6rem;
+      padding-top: 0.15rem;
+    }
+
+    .saint-img-name img {
+      width: 160px;
+      height: auto;
+      border-radius: 14px;
+      display: block;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform .25s ease, box-shadow .25s ease;
+      object-fit: cover;
+    }
+
+    .saint-img-name img:focus,
+    .saint-img-name img:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 14px 42px #3399FF;
+    }
+
+    .saint-name {
+      color: #FFD700;
+      font-weight: 800;
+      font-size: clamp(.98rem, 1.6vw, 1.08rem);
+    }
+
+    /* Text column */
+    .saint-text {
+      flex: 1 1 0;
+      text-align: left;
+      font-size: larger;
+    }
+
+    /* Responsive-friendly readable typography:
+       clamp(min, preferred viewport unit, max) ensures text is legible across devices */
+    .saintMsg {
+      color: var(--text);
+      margin-bottom: 1rem;
+      line-height: 1.72;
+      font-size: clamp(1rem, 2.8vw, 1.06rem); /* increases on small narrow screens */
+    }
+
+    .saintMsg b { color: var(--accent); font-weight:700; }
+
+    /* EXTRA: make the long paragraphs break nicely on narrow dual-screen devices */
+    .saint-text p { hyphens: auto; }
+
+    /* --------- MEDIA QUERIES --------- */
+
+    /* For medium/narrow screens (phones, Surface Duo single-panel, small tablets)
+       we stack vertically and center the image above the text. */
+    @media (max-width: 900px) {
+      .saintcard {
+        padding: 1.4rem;
+      }
+
+      .saint-image-and-text {
+        flex-direction: column;
+        align-items: center;     /* image centered horizontally */
+        text-align: center;
+      }
+
+      .saint-img-name {
+        order: 0;
+        flex: none;
+        width: 100%;
+      }
+
+      .saint-img-name img {
+        width: clamp(140px, 28vw, 180px); /* responsive image size on phones */
+      }
+
+      .saint-text {
+        order: 1;
+        width: 100%;
+      }
+
+      /* on these narrow devices, increase font slightly so text isn't tiny */
+      .saintMsg {
+        font-size: clamp(1.02rem, 3.6vw, 1.08rem);
+      }
+    }
+
+    /* For very narrow phones (iPhone SE-type), keep everything readable */
+    @media (max-width: 420px) {
+      body { padding: 1.25rem; }
+      .saintcard { padding: 1.1rem; border-radius: 14px; }
+      .saintcard-header h1 { font-size: 1.35rem; }
+      .saint-img-name img { width: clamp(120px, 32vw, 160px); }
+      .saintMsg { font-size: clamp(1.02rem, 4.2vw, 1.04rem); line-height:1.65; }
+    }
+
+    /* For landscape on very short wide devices (Surface Duo landscape split),
+       ensure side-by-side layout stays centered vertically. */
+    @media (min-width: 901px) and (max-width: 1100px) {
+      .saint-image-and-text { align-items: center; }
+      .saint-img-name img { width: 180px; }
+      .saintMsg { font-size: clamp(1rem, 1.6vw, 1.02rem); }
+    }
+
+    /* keyframes */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px) } to { opacity:1; transform:none } }
+    .read-more-btn {
+      margin-top: 1.2rem;
+      background-color: #0A1C2E;
+      color: #fff;
+      padding: 0.7rem 1.5rem;
+      font-size: large;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      align-self: right;
+    }
+
+.read-more-btn:hover {
+  opacity: 1;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(4px);
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  width: 90%;
+  max-width: 600px;
+  background: #0A1C2E;
+  padding: 2rem;
+  border-radius: 20px;
+  color: white;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.45);
+  animation: fadeUp 0.35s ease;
+}
+
+.modal-content h2 {
+  margin-bottom: 1rem;
+  font-size: 1.8rem;
+  border-bottom: 2px solid #3399FF;
+  padding-bottom: 0.5rem;
+}
+
+.close {
+  float: right;
+  font-size: 2.2rem;
+  cursor: pointer;
+  color: #fff;
+  margin-top: -10px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------------------------------- */
+/* 1. GLASSMORPHISM EFFECT FOR CARDS        */
+/* ---------------------------------------- */
+
+.founder-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.25); /* glass */
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.founder-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+
+/* ---------------------------------------- */
+/* 2. SCROLL REVEAL ANIMATION               */
+/* ---------------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ---------------------------------------- */
+/* 3. PREMIUM MODAL SLIDE-UP ANIMATION      */
+/* ---------------------------------------- */
+
+.modal-content {
+  animation: slideUp 0.45s ease forwards;
+  transform: translateY(60px);
+  opacity: 0;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------- */
+/* 1. SCROLL REVEAL ANIMATION               */
+/* ---------------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ---------------------------------------- */
+/* 2. MODAL SLIDE-UP ANIMATION              */
+/* ---------------------------------------- */
+
+.modal-content {
+  animation: slideUp 0.45s ease forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+
+/* ---------------------------------------- */
+/* 3. TYPING ANIMATION FOR NAMES            */
+/* ---------------------------------------- */
+
+
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink {
+  from, to { border-color: transparent }
+  50% { border-color: #0a2a6a }
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+:root {
+    --color-primary: #FFD700; /* Navy Blue: Headings, main text */
+    --color-accent: #800000; /* Maroon/Deep Red: Links, emphasis */
+    --color-background: #FFFFFF; /* Clean White */
+    --color-light-bg: #F8F8F8; /* Subtle background for blocks */
+}
+
+/* 🎨 GLOBAL AESTHETICS */
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--color-background);
+    color: #333; /* Dark gray for body text */
+    line-height: 1.6;
+    padding: 20px;
+}
+
+/* Style existing headings */
+h1, h2 { 
+    font-weight: 700;
+    color: var(--color-primary);
+     /* Institutional underline */
+    padding-bottom: 5px;
+    margin-bottom: 25px;
+    text-align: center; 
+}
+
+/* Style existing links/Read More */
+a {
+    color: var(--color-accent); 
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+a:hover {
+    color: #B30000; /* Slightly darker maroon on hover */
+    text-decoration: underline;
+}
+
+
+/* 🖼️ SECTION CONTAINER & LAYOUT */
+.saint-section {
+    
+    max-width: 950px;
+    margin: 60px auto; /* Keep margin and centering */
+    padding: 40px;
+    border-radius: 8px;
+    /* No background-color or box-shadow here */
+    
+   
+}
+
+.content-wrapper {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start; /* Aligns content to the top */
+}
+
+/* Reverses the order for St. Dominic Savio */
+.content-wrapper.reverse {
+    flex-direction: row-reverse;
+}
+
+/* Sizing and positioning the image and text blocks */
+.image-block {
+    flex-basis: 35%; 
+    text-align: center;
+}
+
+.hero {
+  background: url('your-image.jpg') center/cover no-repeat;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  text-align: center;
+  position: relative;
+}
+
+.read-more-div {
+    text-align: right; /* Places the button on the right side of the text block */
+    margin-top: 15px;
+}
+
+.read-more-btn {
+    /* Base button styling */
+    background: transparent;
+    border: 2px solid var(--color-primary); /* Navy Blue border */
+    border-radius: 50%; /* Makes it a circle */
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.read-more-btn i {
+    /* Icon styling */
+    color: var(--color-primary); /* Navy Blue icon */
+    font-size: 16px;
+    transition: transform 0.3s, color 0.3s;
+}
+
+.read-more-btn:hover {
+    background: var(--color-primary); /* Invert colors on hover */
+}
+
+.read-more-btn:hover i {
+    color: var(--color-background); /* White icon on hover */
+}
+
+/* 💡 Styling for when the modal is open (requires JS to add an 'is-open' class) */
+.read-more-btn.is-open i {
+    transform: rotate(180deg); /* Flips the arrow to indicate closing */
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(13, 59, 102, 0.5); /* Overlay for readability */
+}
+
+
+
+.text-block {
+    flex-basis: 65%; 
+    color: var(--color-primary); /* Dark text color for institutional look */
+}
+
+/* 1. Ensure the overall layout can accommodate scrolling */
+body {
+    /* Ensure your body has enough content height for scrolling to work effectively */
+    padding-bottom: 100px;
+}
+
+/* 2. Apply the Sticky Position to the Image Block */
+.image-block {
+    /* This is the 14/10 feature */
+    position: sticky; 
+    
+    /* This dictates where the element stops as the user scrolls */
+    top: 50px; 
+    
+    /* Ensures the text lines up cleanly beside it */
+    align-self: flex-start;
+    
+    /* Give it a slight upward animation when it appears */
+    animation: fadeIn 1s ease-out;
+}
+
+/* 3. Add a Subtle 3D/Embossed Look to Main Headings */
+h1, h2 {
+    /* Keep your existing Navy Blue color */
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15); /* Soft, subtle shadow */
+}
+
+/* 4. Define the Fade-In Animation (Optional, but adds polish) */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Styling the existing image element */
+.image-block img {
+    width: 100%;
+    max-width: 250px; 
+    height: auto;
+     /* Maroon border */
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+/* 📱 RESPONSIVE ADJUSTMENT */
+@media (max-width: 768px) {
+    .content-wrapper, .content-wrapper.reverse {
+        flex-direction: column; /* Stack vertically on small screens */
+        align-items: center;
+    }
+    .image-block, .text-block {
+        flex-basis: 100%;
+        width: 100%;
+    }
+}
+
+
+/* ---------------------------------------- */
+/* 4. TYPING ANIMATION FOR NAMES            */
+/* ---------------------------------------- */
+
+
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink {
+  from, to { border-color: transparent }
+  50% { border-color: #0a2a6a }
+}
+
+.card {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* animation only triggers once */
+.card.revealed {
+  animation: fadeUp 0.7s ease forwards;
+}
+
+/* CLEAN + STABLE TYPING ANIMATION */
+.typing {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 2px solid #0a2a6a;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #fff;
+
+  /* FIXED WIDTH SO NO MOVEMENT */
+  width: 240px; /* adjust if needed */
+}
+
+/* typing only controls border animation */
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+
+/* Styles for the first letter of the biography for a formal look */
+.text-block p:first-of-type::first-letter {
+    float: left;
+    font-size: 3em;
+    line-height: 0.9;
+    font-weight: 700;
+    color: var(--color-accent); /* Maroon initial */
+    padding-right: 8px;
+    padding-left: 3px;
+    font-family: serif; /* Use a classic serif font for the initial */
+}
+
+/* Enhances readability of paragraphs */
+.text-block p {
+    text-align: justify; /* Formal text alignment */
+    margin-bottom: 15px;
+}
+
+/* Smooth transitions for all elements */
+* {
+    transition: all 0.3s ease-in-out; 
+}
+
+/* Subtle effect on image hover */
+.image-block img:hover {
+    transform: scale(1.02); /* Slightly zoom in */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Deeper shadow on hover */
+    opacity: 0.95;
+
+    cursor: pointer;
+}
+
+
+
+/* Improved link styling (already in previous code, but ensure 'transition' is there) */
+a {
+    transition: color 0.2s, text-decoration 0.2s;
+}
+
+/* A simple, clean line to conclude the section (like a footer) */
+.saint-section::after {
+    content: "";
+    display: block;
+    width: 50%; /* Line is half the width of the section */
+    height: 1px;
+    /* Navy Blue line */
+    margin: 30px auto 0 auto; /* Center it with space above */
+    opacity: 0.5;
+}
+
+/* Small detail: Adding a subtle border to the paragraphs themselves */
+.text-block p {
+    border-left: 2px solid rgba(0, 44, 94, 0.1); /* Very light navy border */
+    padding-left: 10px;
+}
+
+@media print {
+    /* Remove non-essential visual elements for clean printing */
+    .saint-section {
+        box-shadow: none; /* Remove shadow */
+        background-color: transparent !important; /* Ensure white background */
+    }
+    
+    /* Ensure text is black and readable */
+    body {
+        color: #000 !important;
+    }
+    
+    /* Ensure links are readable (optional: show the URL next to the link) */
+    a {
+        text-decoration: underline;
+        color: #000;
+    }
+}
+
+
+
+.read-more-div{
+  display: flex;
+  justify-content: flex-end;
+}
+
+
+
+/* Animations */
+@keyframes typing {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+
+
+
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+
+  <div class="modal" id="bosco-modal">
+    <div class="modal-content">
+      <span class="close" data-close="bosco-modal">&times;</span>
+      <h2>Read More About Don Bosco</h2>
+      <p>
+        John Bosco, the father and friend of youth was born on August 16, 1815, in a peasant family in the little hamlet of Becchi, some 20 kilometers from Turin, Italy. When John was only two years old his father, Francis Bosco, passed away. His grief-stricken mother, Margaret Occiena Bosco, had a harrowing time to bring him up.
+
+To complete his education John had to do his share of work on the family farm and study during his spare time. Working as a servant, teaching, assisting a tailor, doing chores for a blacksmith, and keeping score at a billiard table were some of the things he did in order to pay for his food, lodging, and tuition while at school. In due course John entered the seminary and was ordained a priest on June 5, 1841. From then on he was known as Don Bosco (Father Bosco).
+
+Don Bosco’s work for boys started with one boy, a mason’s apprentice. Soon this boy brought others and the number of Don Bosco’s friends multiplied. He gave them facilities for games and taught them their religion.
+
+Don Bosco called his method of education the Preventive System, based on REASON, RELIGION, and KINDNESS. He told his disciples that education was to be based on love, on selfless service for the mental, emotional, moral, and spiritual growth of the pupils.
+
+      </p>
+    </div>
+  </div>
+
+  <div class="modal" id="savio-modal">
+    <div class="modal-content">
+      <span class="close" data-close="savio-modal">&times;</span>
+      <h2>Read More About St. Dominic Savio</h2>
+      <p>
+        Dominic Savio (Italian: Domenico Savio; April 2, 1842 – March 9, 1857) was an Italian adolescent student of Saint John Bosco. He was in the boarding house of Don Bosco when he became ill and died at the age of 14. His teacher, John Bosco, had very high regard for Savio, and wrote a biography of his young student, The Life of Dominic Savio. This volume, along with other accounts of him, were critical factors in his cause for sainthood.
+
+Despite the fact that many people considered him to have died at too young an age – fourteen – to be considered for sainthood, he was considered eligible for such singular honour on the basis of his having displayed "heroic virtue" in his everyday life.
+
+He is the only saint of his age group, which includes Maria Goretti (age 11) and Ponticus of Lyons (age 15), who was declared to be a saint not on the basis of martyrdom, but on the basis of having lived what was seen as a holy life.
+
+He was canonised a Saint on June 12, 1954 by Pope Pius XII, making him the youngest non-martyr to be canonised in the Catholic Church.
+
+Read More
+      </p>
+    </div>
+  </div>
+  
+  <main class="saint-section" aria-labelledby="saints-title">
+    <!-- Don Bosco -->
+    <article class="saintcard" aria-labelledby="donbosco-title">
+      <header class="saintcard-header">
+        <h1 id="donbosco-title">Don Bosco</h1>
+
+
+      </header>
+
+      <div class="saint-image-and-text">
+        <div class="saint-img-name" aria-hidden="false">
+
+          <!-- use correct paths on your site -->
+          
+         
+          <div class="card">
+  <img src="donbosco.png">
+  <h2 class="typing" data-text="St. John Bosco"></h2>
+
+
+
+</div>
+
+        </div>
+
+
+        <div class="saint-text">
+          <p class="saintMsg">
+            <b>John Bosco</b>, the father and friend of youth was born on August 16, 1815,
+            in a peasant family in the little hamlet of Becchi, some 20 kilometers from Turin, Italy.
+            When John was only two years old his father, Francis Bosco, passed away. His grief-stricken
+            mother, Margaret Occiena Bosco, had a harrowing time to bring him up. To complete his education John had to do his share of work on the family farm and study during his spare time. Working as a servant, teaching, assisting a tailor, doing chores for a blacksmith, and keeping score at a billiard table were some of the things he did in order to pay for his food, lodging, and tuition while at school. In due course John entered the seminary and was ordained a priest on June 5, 1841. From then on he was known as Don Bosco (Father Bosco) 
+          </p>
+         
+           <div class="read-more-div">
+    <button class="read-more-btn" data-modal="savio-modal">
+        <i class="fa-solid fa-chevron-down"></i>
+    </button>
+</div>
+    </div>
+          
+          
+        </div>
+      </div>
+    </article>
+
+     <article class="saintcard" aria-labelledby="dominicsavio-title">
+  <header class="saintcard-header">
+    <h1 id="dominicsavio-title">Dominic Savio</h1>
+  </header>
+
+  <div class="saint-image-and-text">
+
+    <!-- PROPERLY CLOSED IMAGE + TYPING BLOCK -->
+    <div class="saint-img-name">
+      <div class="card">
+        <img src="dominicsavio.png">
+        <h2 class="typing" data-text="St. Dominic Savio"></h2>
+      </div>
+    </div>
+
+
+    <!-- TEXT COLUMN FIXED -->
+    <div class="saint-text">
+      <p class="saintMsg">
+        <b>Dominic Savio</b> (Italian: Domenico Savio; April 2, 1842 – March 9, 1857) was an Italian adolescent
+        student of Saint John Bosco. He was in the boarding house of Don Bosco when he became ill and died at the
+        age of 14. His teacher, John Bosco, had very high regard for Savio, and wrote a biography of his own young
+        student, The Life of Dominic Savio. This volume, along with other accounts of him, were critical
+        factors in his cause for sainthood. He was considered eligible for such singular honour on the basis of his having displayed "heroic virtue" in his everyday life. He is the only saint of his age group, which includes Maria Goretti (age 11) and Ponticus of Lyons (age 15)
+
+
+      </p>
+
+     <div class="read-more-div">
+    <button class="read-more-btn" data-modal="savio-modal">
+        <i class="fa-solid fa-chevron-down"></i>
+    </button>
+</div>
+    </div>
+
+  </div>
+</article>
+
+    
+  </main>
+
+  <script>
+  document.querySelectorAll(".read-more-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const modalId = btn.getAttribute("data-modal");
+      document.getElementById(modalId).style.display = "flex";
+    });
+  });
+
+  document.querySelectorAll(".close").forEach(closeBtn => {
+    closeBtn.addEventListener("click", () => {
+      const modalId = closeBtn.getAttribute("data-close");
+      document.getElementById(modalId).style.display = "none";
+    });
+  });
+
+  window.addEventListener("click", e => {
+    document.querySelectorAll(".modal").forEach(modal => {
+      if (e.target === modal) modal.style.display = "none";
+    });
+  });
+
+// Scroll reveal animation
+const cards = document.querySelectorAll(".card");
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animation = "fadeUp 0.7s ease forwards";
+    }
+  });
+}, { threshold: 0.2 });
+
+cards.forEach(card => observer.observe(card));
+
+</script>
+
+<script>
+function typeEffect(element, text, speed = 80) {
+  let i = 0;
+  function typing() {
+    if (i < text.length) {
+      element.textContent += text.charAt(i);
+      i++;
+      setTimeout(typing, speed);
+    } else {
+      element.style.borderRight = "0px"; // remove cursor after typing
+    }
+  }
+  typing();
+}
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".typing").forEach(el => {
+    let text = el.getAttribute("data-text");
+    el.textContent = "";
+    typeEffect(el, text, 80);
+  });
+});
+
+// ----------------------------------------
+// SCROLL REVEAL FUNCTION
+// ----------------------------------------
+
+function revealElements() {
+  const elements = document.querySelectorAll(".reveal");
+
+  elements.forEach((el) => {
+    const windowHeight = window.innerHeight;
+    const elementTop = el.getBoundingClientRect().top;
+
+    if (elementTop < windowHeight - 70) {
+      el.classList.add("active");
+    }
+  });
+}
+
+window.addEventListener("scroll", revealElements);
+window.onload = revealElements;
+
+
+// ----------------------------------------
+// FIX MODAL ANIMATION RESTART
+// ----------------------------------------
+
+document.querySelectorAll(".view-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const modal = document.getElementById(btn.dataset.modal);
+    const box = modal.querySelector(".modal-content");
+
+    box.style.animation = "none";
+    void box.offsetWidth; 
+    box.style.animation = "";
+  });
+});
+
+</script>
+
+
+  <script src="script.js" defer></script>
+</body>
+</html>
